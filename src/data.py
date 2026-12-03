@@ -81,7 +81,7 @@ class SceneDataset(Dataset):
 
 def make_loaders(data_dir, splits_csv, image_size, batch_size=64, augment=True, num_workers=2):
     """Build the train, val and test DataLoaders. Val and test are never augmented."""
-    splits_df = pd.read_csv(splits.csv)
+    splits_df = pd.read_csv(splits_csv)
 
     train_ds = SceneDataset(splits_df, data_dir, "train", get_transforms(image_size, augment))
     val_ds = SceneDataset(splits_df, data_dir, "val", get_transforms(image_size, augment=False))
