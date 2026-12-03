@@ -33,7 +33,7 @@ def all_image_paths(data_dir, split):
     paths = []
     for root, dirs, files in os.walk(split_dir(data_dir, split)):
         for name in files:
-            if name.lower().endwith(".jpg"):
+            if name.lower().endswith(".jpg"):
                 paths.append(os.path.join(root, name))
     return sorted(paths)
 
