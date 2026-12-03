@@ -2,6 +2,7 @@
 Checks image counts per class, corrput files, image sizes and color modes so that data problems are found before any training."""
 
 import os
+import hashlib
 from collections import Counter
 
 from PIL import Image
@@ -54,3 +55,22 @@ def check_images(paths):
         except Exception:
             corrupt.append(path)
     return corrupt, size_counts, mode_counts
+
+def file_md5(path):
+    """Equal hashes mean byte-identical files."""
+    with open(path, "rb") as f:
+        return hashlib.md5(f.read()).hexdigest()
+
+def exact_duplicates(paths_a, paths_b):
+    """Return pairs whose files are byte-identical."""
+    md5_to_path = {}
+    for path in paths_a:
+        md5_to_path[file_md5(path)] = path
+
+    pairs = []
+    for path in paths_b:
+        h = file_md5(path)
+        if h in md5_to_path:
+            pairs.append((md5_to_path[h], path))
+
+    return pairs
