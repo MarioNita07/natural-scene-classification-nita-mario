@@ -37,7 +37,7 @@ def all_image_paths(data_dir, split):
                 paths.append(os.path.join(root, name))
     return sorted(paths)
 
-def check_iamges(paths):
+def check_images(paths):
     """Open every image and collect problems. 
     Returns "corrupt" for paths that cannot be read, "size_counts" for (width, length) for an image, and "mode_counts" for color mode."""
     corrupt = []
