@@ -26,6 +26,7 @@ def count_per_class(data_dir, split):
     for class_name in CLASSES:
         folder = os.path.join(split_dir(data_dir, split), class_name)
         jpgs = [f for f in os.listdir(folder) if f.lower().endswith(".jpg")]
+        counts[class_name] = len(jpgs)
     return counts
 
 def all_image_paths(data_dir, split):
