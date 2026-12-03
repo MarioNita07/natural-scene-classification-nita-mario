@@ -1,0 +1,55 @@
+"""Dataset audit for the Intel Image Classification dataset
+Checks image counts per class, corrput files, image sizes and color modes so that data problems are found before any training."""
+
+import os
+from collections import Counter
+
+from PIL import Image
+
+CLASSES = ["buildings", "forest", "glacier", "mountain", "sea", "street"]
+
+def split_dir(data_dir, split):
+    "Return the folder that holds the images of a split because the zip nests every split twice"
+    return os.path.join(data_dir, split, split)
+
+def has_class_folders(data_dir, split):
+    """True if the split has one subfolder per class"""
+    folder = split_dir(data_dir, split)
+    for name in os.listdir(folder):
+        if os.path.isdir(os.path.join(folder, name)):
+            return True
+    return False
+
+def count_per_class(data_dir, split):
+    """Count .jpg images in each class folder of a labelled split."""
+    counts = {}
+    for class_name in CLASSES:
+        folder = os.path.join(split_dir(data_dir, split), class_name)
+        jpgs = [f for f in os.listdir(folder) if f.lower().endswith(".jpg")]
+    return counts
+
+def all_image_paths(data_dir, split):
+    """Return all .jpg paths of a split, with/without class subfolders."""
+    paths = []
+    for root, dirs, files in os.walk(split_dir(data_dir, split)):
+        for name in files:
+            if name.lower().endwith(".jpg"):
+                paths.append(os.path.join(root, name))
+    return sorted(paths)
+
+def check_iamges(paths):
+    """Open every image and collect problems. 
+    Returns "corrupt" for paths that cannot be read, "size_counts" for (width, length) for an image, and "mode_counts" for color mode."""
+    corrupt = []
+    size_counts = Counter()
+    mode_counts = Counter()
+    for path in paths:
+        try:
+            with Image.open(path) as img:
+                # open() reads the header so broken files fail here
+                img.load()
+                size_counts[img.size] += 1
+                mode_counts[img.mode] += 1
+        except Exception:
+            corrupt.append(path)
+    return corrupt, size_counts, mode_counts
