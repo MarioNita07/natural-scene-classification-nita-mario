@@ -1,0 +1,77 @@
+"""Figures for the report.
+One shared style for all figures plus plots used in other areas."""
+
+import os
+
+import matplotlib.pyplot as plt
+import pandas as pd
+from PIL import Image
+
+from src.audit import CLASSES
+
+def set_style():
+    """One style to every figure, so they look the same in the report."""
+    style = {
+        "figure.dpi": 100,
+        "savefig.dpi": 200,
+        "font.size": 10,
+        "axes.titlesize": 11,
+        "axes.labelsize": 10,
+        "legend.fontsize": 9,
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+    }
+    plt.rcParams.update(style)
+
+def plot_examples(splits_df, data_dir, out_path, per_class=4, seed=42):
+    """A few random training images of every class"""
+    train_rows = splits_df[splits_df["split"] == "train"]
+    n_rows = len(CLASSES)
+    fig, axes = plt.subplots(n_rows, per_class, figsize=(1.8 * per_class, 1.8 * n_rows))
+
+    for row, class_name in enumerate(CLASSES):
+        class_rows = train_rows[train_rows["label"] == class_name]
+        examples = class_rows.sample(n=per_class, random_state=seed)
+
+        for col, rel_path in enumerate(examples["path"]):
+            ax = axes[row][col]
+            image_path = os.path.join(data_dir, rel_path)
+            with Image.open(image_path) as img:
+                ax.imshow(img)
+
+            # ticks and frame are hidden, but the axis is kept so the class name can be shown
+            ax.set_xticks([])
+            ax.set_yticks([])
+            for spine in ax.spines.values():
+                spine.set_visible(False)
+            if col == 0:
+                ax.set_ylabel(class_name) # class name at the start of each row
+
+    fig.tight_layout()
+    fig.savefig(out_path)
+    plt.show()
+
+def plot_history(history_csv, out_path, title):
+    """Training curves of one run: loss and accuracy / macro-F1"""
+    history = pd.read_csv(history_csv)
+    epochs = history["epoch"]
+    fig, (ax_loss, ax_score) = plt.subplots(1, 2, figsize=(10, 4))
+
+    ax_loss.plot(epochs, history["train_loss"], label="train")
+    ax_loss.plot(epochs, history["val_loss"], label="validation")
+    ax_loss.set_xlabel("Epoch")
+    ax_loss.set_ylabel("Loss L (cross-entropy)")
+    ax_loss.legend()
+    ax_loss.grid(alpha=0.3)
+
+    ax_score.plot(epochs, history["train_acc"], label="train accuracy")
+    ax_score.plot(epochs, history["val_acc"], label="validation accuracy")
+    ax_score.plot(epochs, history["val_f1"], label="validation macro-F1", linestyle="--")
+    ax_score.set_xlabel("Epoch")
+    ax_score.set_ylabel("Score")
+    ax_score.legend()
+    ax_score.grid(alpha=0.3)
+
+    fig.suptitle(title)
+    fig.tight_layout()
+    fig.savefig(out_path)
