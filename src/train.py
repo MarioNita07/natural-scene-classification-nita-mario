@@ -46,7 +46,7 @@ def evaluate(model, loader, loss_fn, device):
             all_preds.extend(outputs.argmax(dim=1).cpu().tolist())
             all_labels.extend(labels.cpu().tolist())
 
-    correct = sum(1 for p, 1 in zip(all_preds, all_labels) if p == 1)
+    correct = sum(1 for p, l in zip(all_preds, all_labels) if p == l)
     accuracy = correct / len(all_labels)
     macro_f1 = f1_score(all_labels, all_preds, average="macro")
     return total_loss / len(all_labels), accuracy, macro_f1
