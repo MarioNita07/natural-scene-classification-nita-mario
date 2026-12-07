@@ -13,9 +13,9 @@ def build_model(config):
     if model_type == "scene_cnn":
         return cnn.SceneCNN(channels=config["channels"], dropout=config["dropout"])
     if model_type == "resnet18":
-        return pretrained.build_resnet18(freeze_backbone=config["freeze-backbone"])
+        return pretrained.build_resnet18(freeze_backbone=config["freeze_backbone"])
     if model_type == "efficientnet_b0":
-        return pretrained.build_efficientnet_b0(freeze_backbone=config["freeze-backbone"])
+        return pretrained.build_efficientnet_b0(freeze_backbone=config["freeze_backbone"])
     raise ValueError(f"Unknown model_type: {model_type}")
 
 def run_experiment(config_path, data_dir, splits_csv, runs_root, device):
