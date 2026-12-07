@@ -1,4 +1,5 @@
 name: tutorial_cnn
+model_type: tutorial_cnn
 image_size: 150
 batch_size: 64
 augment: false  # the tutorial only rescales the images

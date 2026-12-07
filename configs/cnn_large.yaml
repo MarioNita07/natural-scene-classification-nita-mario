@@ -1,0 +1,13 @@
+# CNN from scratch, 5 conv blocks
+name: cnn_large
+model_type: scene_cnn
+channels: [32, 64, 128, 256, 512]
+dropout: 0.5
+image_size: 150
+batch_size: 64
+augment: true
+epochs: 50
+lr: 0.001   # eta (learning rate)
+weight_decay: 0.0001  # lambda (regularization strength)
+patience: 10  # early stopping after 10 epochs without improvement
+seed: 42

@@ -88,6 +88,11 @@ def fit(model, train_loader, val_loader, config, device, run_dir):
         history = checkpoint["history"]
         print(f"Resuming from epoch {start_epoch}")
 
+    # A finished run (early-stopped earlier) must not train one more epoch when re-run
+    if epochs_without_improvement >= config["patience"]:
+        print("Run already finished (early stopping), nothing to train")
+        return history
+
     for epoch in range(start_epoch, config["epochs"] + 1):
         start_time = time.time()
         train_loss, train_acc = train_one_epoch(model, train_loader, loss_fn, optimizer, device)
