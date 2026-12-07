@@ -1,0 +1,13 @@
+# cnn_no_aug: ablation, cnn_medium trained without data augmentation
+name: cnn_no_aug
+model_type: scene_cnn
+channels: [32, 64, 128, 256] # same as cnn_medium
+dropout: 0.5
+image_size: 150
+batch_size: 64
+augment: false
+epochs: 50
+lr: 0.001   # eta (learning rate)
+weight_decay: 0.0001  # lambda (regularization strength)
+patience: 10  # early stopping after 10 epochs without improvement
+seed: 42
