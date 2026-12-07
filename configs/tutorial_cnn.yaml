@@ -1,0 +1,9 @@
+name: tutorial_cnn
+image_size: 150
+batch_size: 64
+augment: false  # the tutorial only rescales the images
+epochs: 10
+lr: 0.001       # eta (learning rate); Keras Adam default
+weight_decay: 0.0   # lambda; 0 makes AdamW equal to plain Adam
+patience: 10    # no early stopping
+seed: 42
