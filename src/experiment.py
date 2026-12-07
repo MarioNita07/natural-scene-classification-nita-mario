@@ -14,7 +14,7 @@ def build_model(config):
         return cnn.SceneCNN(channels=config["channels"], dropout=config["dropout"])
     raise ValueError(f"Unknown model_type: {model_type}")
 
-def run_expermiment(config_path, data_dir, splits_csv, runs_root, device):
+def run_experiment(config_path, data_dir, splits_csv, runs_root, device):
     """Train one model and save its curves and validation results in runs_root/<name>."""
     config = utils.load_config(config_path)
     utils.set_seed(config["seed"])
