@@ -3,7 +3,7 @@
 import torch
 
 from src import data, evaluate, figures, train, utils
-from src.models import cnn
+from src.models import cnn, pretrained
 
 def build_model(config):
     """Create the model described by config["model_type"]."""
@@ -12,6 +12,10 @@ def build_model(config):
         return cnn.TutorialCNN()
     if model_type == "scene_cnn":
         return cnn.SceneCNN(channels=config["channels"], dropout=config["dropout"])
+    if model_type == "resnet18":
+        return pretrained.build_resnet18(freeze_backbone=config["freeze-backbone"])
+    if model_type == "efficientnet_b0":
+        return pretrained.build_efficientnet_b0(freeze_backbone=config["freeze-backbone"])
     raise ValueError(f"Unknown model_type: {model_type}")
 
 def run_experiment(config_path, data_dir, splits_csv, runs_root, device):
@@ -29,7 +33,8 @@ def run_experiment(config_path, data_dir, splits_csv, runs_root, device):
 
     model = build_model(config).to(device)
     n_params = sum(p.numel() for p in model.parameters())
-    print(f"=== {config['name']}: {n_params} parameters ===")
+    n_trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    print(f"=== {config['name']}: {n_params} parameters ({n_trainable} trainable) ===")
 
     run_dir = f"{runs_root}/{config['name']}"
     train.fit(model, train_loader, val_loader, config, device, run_dir)

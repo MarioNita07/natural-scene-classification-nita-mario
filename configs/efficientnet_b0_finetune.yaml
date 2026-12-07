@@ -1,0 +1,12 @@
+# efficientnet_b0_finetune: ImageNet EfficientNet_B0
+name: efficientnet_b0_finetune
+model_type: efficientnet_b0
+freeze_backbone: false
+image_size: 224
+batch_size: 64
+augment: true
+epochs: 20
+lr: 0.0001   # eta (learning rate); small, so the pre-trained weights change only sligthly.
+weight_decay: 0.0001 # lambda (regularization strength)
+patience: 5
+seed: 42

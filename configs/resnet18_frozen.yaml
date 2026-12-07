@@ -1,0 +1,12 @@
+# resnet18_frozen: ImageNet ResNet-18, only the new last layer is trained
+name: resnet18_frozen
+model_type: resnet18
+freeze_backbone: true
+image_size: 224
+batch_size: 64
+augment: true
+epochs: 20
+lr: 0.001   # eta (learning rate); only the new layer learns
+weight_decay: 0.0001 # lambda (regularization strength)
+patience: 5
+seed: 42
