@@ -30,9 +30,17 @@ def build_model(config):
         return pretrained.build_vit_tiny()
     raise ValueError(f"Unknown model_type: {model_type}")
 
-def run_experiment(config_path, data_dir, splits_csv, runs_root, device):
-    """Train one model and save its curves and validation results in runs_root/<name>."""
+def run_experiment(config_path, data_dir, splits_csv, runs_root, device, seed=None):
+    """Train one model and save its curves and validation results in runs_root/<name>.
+    seed: optional; runs the same config with another seed, in its own folder.
+    Without it, the seed from the YAML file is used (42)."""
+    
     config = utils.load_config(config_path)
+
+    if seed is not None:
+        config["seed"] = seed
+        config["name"] = f"{config['name']}_seed{seed}"
+
     utils.set_seed(config["seed"])
 
     train_loader, val_loader, _ = data.make_loaders(
