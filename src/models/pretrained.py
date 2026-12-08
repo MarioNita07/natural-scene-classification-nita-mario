@@ -4,6 +4,7 @@ Weights come from torchvision. Only the last layer is replaced by a new
 Otherwise the whole network is fine-tuned."""
 
 import torch.nn as nn
+import timm
 from torchvision import models
 
 def freeze_all_except(model, trainable_layer):
@@ -37,4 +38,13 @@ def build_efficientnet_b0(num_classes=6, freeze_backbone=False):
 
     if freeze_backbone:
         freeze_all_except(model, model.classifier)
+    return model
+
+def build_vit_tiny(num_classes=6):
+    """ViT-Tiny (patch 16, 224x224 input) pre-trained on ImageNet, from the timm library.
+    Same architecture family as the vit_scratch, but larger (D = 192, L = 12, h = 3)
+    and pre-trained on more data."""
+
+    # num_classes=6 replaces the original 1000-class head with a new 6-class layer
+    model = timm.create_model("vit_tiny_patch16_224", pretrained=True, num_classes=num_classes)
     return model

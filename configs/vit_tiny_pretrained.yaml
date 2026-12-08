@@ -1,0 +1,11 @@
+# vit_tiny_pretrained: ViT-Tiny pre-trained on ImageNet, fine-tuned
+name: vit_tiny_pretrained
+model_type: vit_tiny_pretrained
+image_size: 224 # resolution the model was pre-trained on
+batch_size: 64
+augment: true
+epochs: 20
+lr: 0.00005 # eta; fine-tuning a Transformer needs an even smaller rate than a CNN
+weight_decay: 0.05  # lambda; same as vit_scratch (DeiT)
+patience: 5
+seed: 42

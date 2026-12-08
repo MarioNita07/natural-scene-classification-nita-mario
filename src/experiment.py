@@ -26,6 +26,8 @@ def build_model(config):
             mlp_ratio=config["mlp_ratio"],
             dropout=config["dropout"],
         )
+    if model_type == "vit_tiny_pretrained":
+        return pretrained.build_vit_tiny()
     raise ValueError(f"Unknown model_type: {model_type}")
 
 def run_experiment(config_path, data_dir, splits_csv, runs_root, device):
