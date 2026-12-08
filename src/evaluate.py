@@ -6,6 +6,7 @@ import os
 import matplotlib.pyplot as plt
 import pandas as pd
 import torch
+import numpy as np
 from sklearn.metrics import classification_report, confusion_matrix
 
 from src.audit import CLASSES
@@ -70,3 +71,29 @@ def plot_confusion_matrix(matrix_df, out_path, title):
     fig.tight_layout()
     fig.savefig(out_path, dpi=200)
     plt.show()
+
+def summarize_runs(runs_root, model_names, seeds, split="test"):
+    """Mean and standard deviation of accuracy and macro-F1 over seeds, one row per model.
+    split: "test" or "val", i.e. which saved metrics file to read"""
+    rows = []
+    for name in model_names:
+        accuracies = []
+        macro_f1s = []
+        for seed in seeds:
+            # Same folder rule as load_experiment_config: seed 42 has no suffix
+            run_name = name if seed == 42 else f"{name}_seed{seed}"
+            metrics_path = f"{runs_root}/{run_name}/{split}_metrics.csv"
+            metrics = pd.read_csv(metrics_path, index_col=0)
+            accuracies.append(metrics.loc["accuracy", "f1-score"])
+            macro_f1s.append(metrics.loc["macro avg", "f1-score"])
+
+        row = {
+            "model": name,
+            "accuracy_mean": np.mean(accuracies),
+            # ddof = 1: sample standard deviation
+            "accuracy_std": np.std(accuracies, ddof=1),
+            "macro_f1_mean": np.mean(macro_f1s),
+            "macro_f1_std": np.std(macro_f1s, ddof=1),
+        }
+        rows.append(row)
+    return pd.DataFrame(rows)
