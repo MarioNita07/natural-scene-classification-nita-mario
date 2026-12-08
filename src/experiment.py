@@ -103,4 +103,8 @@ def evaluate_on_test(config_path, data_dir, splits_csv, runs_root, device, seed=
 
     confusion_path = f"{run_dir}/test_confusion.png"
     evaluate.plot_confusion_matrix(matrix_df, confusion_path, f"{config['name']} - test")
-    return labels, preds, metrics_df
+
+    # The image paths are returned too, in the same order as the predictions
+    # so misclassified images can be shown (shuffle = off for test loader)
+    test_paths = test_loader.dataset.paths
+    return labels, preds, metrics_df, test_paths

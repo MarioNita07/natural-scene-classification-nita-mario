@@ -5,6 +5,7 @@ import os
 
 import matplotlib.pyplot as plt
 import pandas as pd
+import random
 from PIL import Image
 
 from src.audit import CLASSES
@@ -75,3 +76,35 @@ def plot_history(history_csv, out_path, title):
     fig.suptitle(title)
     fig.tight_layout()
     fig.savefig(out_path)
+
+def plot_errors(paths, labels, preds, out_path, n=12, seed=42):
+    """Show n random misclassified images, with their true and predicted class."""
+    error_indices = []
+    for i in range(len(labels)):
+        if labels[i] != preds[i]:
+            error_indices.append(i)
+
+    # Fixed seed: the figure shows the same errors every time it is generated
+    random_generator = random.Random(seed)
+    n_shown = min(n, len(error_indices))
+    chosen = random_generator.sample(error_indices, n_shown)
+
+    columns = 4
+    rows = (n_shown + columns - 1) // columns # divide and round up
+    fig, axes = plt.subplots(rows, columns, figsize=(2.6 * columns, 2.9 * rows), squeeze=False)
+
+    # axes.flat goes through all subplots one by one, row after row
+    for k, ax in enumerate(axes.flat):
+        ax.axis("off")
+        if k>= n_shown:
+            continue # empty cell in the last row
+        i = chosen[k]
+        with Image.open(paths[i]) as img:
+            ax.imshow(img)
+        true_class = CLASSES[labels[i]]
+        predicted_class = CLASSES[preds[i]]
+        ax.set_title(f"true: {true_class}\npredicted: {predicted_class}", fontsize=8)
+
+    fig.tight_layout()
+    fig.savefig(out_path)
+    plt.show()
