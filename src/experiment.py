@@ -3,7 +3,7 @@
 import torch
 
 from src import data, evaluate, figures, train, utils
-from src.models import cnn, pretrained
+from src.models import cnn, pretrained, vit
 
 def build_model(config):
     """Create the model described by config["model_type"]."""
@@ -16,6 +16,16 @@ def build_model(config):
         return pretrained.build_resnet18(freeze_backbone=config["freeze_backbone"])
     if model_type == "efficientnet_b0":
         return pretrained.build_efficientnet_b0(freeze_backbone=config["freeze_backbone"])
+    if model_type == "vit":
+        return vit.VisionTransformer(
+            image_size=config["image_size"],
+            patch_size=config["patch_size"],
+            embed_dim=config["embed_dim"],
+            depth=config["depth"],
+            num_heads=config["num_heads"],
+            mlp_ratio=config["mlp_ratio"],
+            dropout=config["dropout"],
+        )
     raise ValueError(f"Unknown model_type: {model_type}")
 
 def run_experiment(config_path, data_dir, splits_csv, runs_root, device):
