@@ -60,7 +60,7 @@ class MultiHeadSelfAttention(nn.Module):
         # Similarity of every query with every key (@ = matrix multiplication)
         scores = queries @ keys.transpose(-2, -1)   # (B, h, N, N)
         # Divide by sqrt(d_head) so the scores do not grow with the vector size
-        scores = scores / (self/self.head_dim ** 0.5)
+        scores = scores / (self.head_dim ** 0.5)
         # Each row becomes a probability distribution: how much token i looks at token j
         weights = scores.softmax(dim=-1)    # (B, h, N, N)
 
