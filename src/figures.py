@@ -166,5 +166,5 @@ def plot_umap_panel(results, out_path):
     handles, class_names = axes.flat[0].get_legend_handles_labels()
     fig.legend(handles, class_names, loc="lower center", ncol=6, markerscale=5)
     fig.tight_layout(rect=(0, 0.05, 1, 1)) # leaves room at the bottom for the legend
-    fig.saveifg(out_path)
+    fig.savefig(out_path)
     plt.show()
