@@ -114,31 +114,33 @@ def plot_performance_vs_cost(summary_df, cost_df, out_path):
     # One table with both the scores and the costs, matched on the model name
     merged = summary_df.merge(cost_df, on="model")
 
-    fig, ax = plt.subplots(figsize=(6, 4))
-    ax.errorbar(
-        merged["parameters"],
-        merged["macro_f1_mean"],
-        yerr=merged["macro_f1_std"], # error bar = std deviation over the 3 seeds
-        fmt="o",
-        capsize=4, 
-    )
+    fig, ax = plt.subplots(figsize=(6.5, 4))
 
-    # Write the model name next to each point
+    # One point per mode, each with its own color and a legend entry
     for _, row in merged.iterrows():
-        ax.annotate(
-            row["model"],
-            (row["parameters"], row["macro_f1_mean"]),
-            textcoords="offset points",
-            xytext=(6, -12),
-            fontsize=8,
+        params_millions = row["parameters"] / 1_000_000
+        ax.errorbar(
+            params_millions,
+            row["macro_f1_mean"],
+            yerr=row["macro_f1_std"], # error bar = std deviation over the 3 seeds
+            fmt="o",
+            markersize=7,
+            capsize=4,
+            label=row["model"],
         )
 
     # Log scale: models range from 0.4 to 5.5 mil parameters
     ax.set_xscale("log")
-    ax.set_xlabel("Number of parameters (log scale)")
+    ax.minorticks_off()
+    ticks = [0.5, 1, 2, 5, 10]
+    ax.set_xticks(ticks)
+    ax.set_xticklabels([str(tick) for tick in ticks])
+    ax.set_xlim(0.3, 10)
+    ax.set_xlabel("Parameters (millions, log scale)")
     ax.set_ylabel("Test macro-F1")
     ax.set_title("Performance vs. model size")
     ax.grid(alpha=0.3)
+    ax.legend(loc="lower right")
 
     fig.tight_layout()
     fig.savefig(out_path)
