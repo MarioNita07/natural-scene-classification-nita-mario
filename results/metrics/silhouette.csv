@@ -1,0 +1,5 @@
+model,feature_dim,silhouette
+cnn_medium,256,0.19405171
+efficientnet_b0_finetune,1280,0.31481865
+vit_scratch,96,0.21882227
+vit_tiny_pretrained,192,0.2807242
