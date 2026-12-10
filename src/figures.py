@@ -145,3 +145,26 @@ def plot_performance_vs_cost(summary_df, cost_df, out_path):
     fig.tight_layout()
     fig.savefig(out_path)
     plt.show()
+
+def plot_umap_panel(results, out_path):
+    """2x2 panel with the UMAP map of each final model, colored by true class"""
+    fig, axes = plt.subplots(2, 2, figsize=(10,9))
+
+    for ax, result in zip(axes.flat, results):
+        for class_index, class_name in enumerate(CLASSES):
+            # True for the images of this class, False for the others
+            is_this_class = result["labels"] == class_index
+            points = result["embedding"][is_this_class]
+            ax.scatter(points[:, 0], points[:, 1], s=3, alpha=0.6, label=class_name)
+
+        ax.set_title(f"{result['model']}\nsilhouette = {result['silhouette']:.3f}")
+        # The UMAP axes have no meaning, so no ticks
+        ax.set_xticks([])
+        ax.set_yticks([])
+
+    # One legend for the whole figure
+    handles, class_names = axes.flat[0].get_legend_handles_labels()
+    fig.legend(handles, class_names, loc="lower center", ncol=6, markerscale=5)
+    fig.tight_layout(rect=(0, 0.05, 1, 1)) # leaves room at the bottom for the legend
+    fig.saveifg(out_path)
+    plt.show()
