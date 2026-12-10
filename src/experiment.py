@@ -1,6 +1,9 @@
 """Run one experiment from its YAML config: data, model, training, validation results."""
 
 import torch
+import os
+import time
+import pandas as pd
 
 from src import data, evaluate, figures, train, utils
 from src.models import cnn, pretrained, vit
@@ -108,3 +111,49 @@ def evaluate_on_test(config_path, data_dir, splits_csv, runs_root, device, seed=
     # so misclassified images can be shown (shuffle = off for test loader)
     test_paths = test_loader.dataset.paths
     return labels, preds, metrics_df, test_paths
+
+def measure_cost(config_path, runs_root, n_runs=50):
+    """Size and speed of a trained model on the CPU, for the cost comparison.
+    Latency = average time to classify one image on the CPU, as in the Streamlit app.
+    Training time = sum of the epoch times saved in history.csv (on a T4 GPU)"""
+    config = load_experiment_config(config_path)
+    device = "cpu"
+
+    model = build_model(config).to(device)
+    run_dir = f"{runs_root}/{config['name']}"
+    best_path = f"{run_dir}/best.pt"
+    best_weights = torch.load(best_path, map_location=device)
+    model.load_state_dict(best_weights)
+    model.eval()
+
+    n_params = sum(p.numel() for p in model.parameters())
+    size_mb = os.path.getsize(best_path) / (1024 * 1024) # bytes -> MB
+
+    # The image content does not matter, only the size matters
+    image_size = config["image_size"]
+    one_image = torch.randn(1, 3, image_size, image_size) # (1, 3, H, W) a batch of one image
+
+    with torch.no_grad():
+        # Warm up: the first calls are slower, so they are not timed
+        for _ in range(5):
+            model(one_image)
+
+        start = time.perf_counter()
+        for _ in range(n_runs):
+            model(one_image)
+        elapsed = time.perf_counter() - start
+
+    latency_ms = elapsed / n_runs * 1000
+
+    history = pd.read_csv(f"{run_dir}/history.csv")
+    train_minutes = history["time_s"].sum() / 60
+
+    cost = {
+        "model": config["name"],
+        "parameters": n_params,
+        "size_mb": size_mb,
+        "cpu_latency_ms": latency_ms,
+        "train_minutes": train_minutes,
+        "epochs": len(history),
+    }
+    return cost
