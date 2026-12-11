@@ -76,6 +76,7 @@ def plot_history(history_csv, out_path, title):
     fig.suptitle(title)
     fig.tight_layout()
     fig.savefig(out_path)
+    plt.show()
 
 def plot_errors(paths, labels, preds, out_path, n=12, seed=42):
     """Show n random misclassified images, with their true and predicted class."""
